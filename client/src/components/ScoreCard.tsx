@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Plus, Minus, Trash2 } from "lucide-react";
+import { motion, Reorder, useDragControls } from "framer-motion";
+import { Plus, Minus, Trash2, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -7,22 +7,31 @@ interface ScoreCardProps {
   id: string;
   name: string;
   score: number;
+  value: any;
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onRemove: (id: string) => void;
   onNameChange: (id: string, newName: string) => void;
 }
 
-export function ScoreCard({ id, name, score, onIncrement, onDecrement, onRemove, onNameChange }: ScoreCardProps) {
+export function ScoreCard({ id, name, score, value, onIncrement, onDecrement, onRemove, onNameChange }: ScoreCardProps) {
+  const dragControls = useDragControls();
+
   return (
-    <motion.div
-      layout
+    <Reorder.Item
+      value={value}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.8 }}
-      transition={{ type: "spring", stiffness: 300, damping: 25 }}
+      dragListener={false}
+      dragControls={dragControls}
+      className="h-full"
     >
-      <Card className="relative overflow-hidden border-none shadow-lg hover:shadow-xl transition-shadow duration-300 bg-white p-6 flex flex-col items-center gap-4">
+      <Card className="h-full relative overflow-hidden border-none shadow-lg hover:shadow-xl transition-shadow duration-300 bg-white p-6 flex flex-col items-center gap-4">
+        <div className="absolute top-2 left-2 cursor-grab active:cursor-grabbing touch-none" onPointerDown={(e) => dragControls.start(e)} data-testid={`drag-handle-${id}`}>
+             <GripVertical className="h-5 w-5 text-muted-foreground/50 hover:text-primary/50 transition-colors" />
+        </div>
+
         <div className="absolute top-2 right-2">
           <Button
             variant="ghost"
@@ -35,7 +44,7 @@ export function ScoreCard({ id, name, score, onIncrement, onDecrement, onRemove,
           </Button>
         </div>
 
-        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-2">
+        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-2 mt-2">
           <span className="text-2xl font-display font-bold text-primary">
             {name.charAt(0).toUpperCase()}
           </span>
@@ -86,6 +95,6 @@ export function ScoreCard({ id, name, score, onIncrement, onDecrement, onRemove,
           </motion.div>
         </div>
       </Card>
-    </motion.div>
+    </Reorder.Item>
   );
 }

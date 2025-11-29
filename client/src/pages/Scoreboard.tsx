@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, Reorder } from "framer-motion";
 import { ScoreCard } from "@/components/ScoreCard";
 import { AddPlayer } from "@/components/AddPlayer";
 import bgImage from "@assets/generated_images/soft_playful_abstract_geometric_background.png";
@@ -82,8 +82,10 @@ export default function Scoreboard() {
               <p className="text-muted-foreground">Add someone to start the game.</p>
             </motion.div>
           ) : (
-            <motion.div 
-              layout
+            <Reorder.Group 
+              axis="y"
+              values={players} 
+              onReorder={setPlayers}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-24"
             >
               <AnimatePresence>
@@ -102,6 +104,7 @@ export default function Scoreboard() {
                       id={player.id}
                       name={player.name}
                       score={player.score}
+                      value={player}
                       onIncrement={() => updateScore(player.id, 1)}
                       onDecrement={() => updateScore(player.id, -1)}
                       onRemove={removePlayer}
@@ -110,7 +113,7 @@ export default function Scoreboard() {
                   </div>
                 ))}
               </AnimatePresence>
-            </motion.div>
+            </Reorder.Group>
           )}
         </main>
 

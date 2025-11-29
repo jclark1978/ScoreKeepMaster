@@ -12,6 +12,7 @@ interface Player {
 }
 
 export default function Scoreboard() {
+  const [title, setTitle] = useState("Game Night Scoreboard");
   const [players, setPlayers] = useState<Player[]>([
     { id: "1", name: "Player 1", score: 0 },
     { id: "2", name: "Player 2", score: 0 },
@@ -63,9 +64,13 @@ export default function Scoreboard() {
         <header className="text-center mb-12">
           <div className="inline-flex items-center justify-center gap-3 bg-white/80 backdrop-blur-md py-3 px-8 rounded-full shadow-sm border border-white/50 mb-4">
             <Trophy className="text-primary h-6 w-6" />
-            <h1 className="text-3xl md:text-4xl font-display font-bold bg-gradient-to-br from-primary to-secondary bg-clip-text text-transparent">
-              Game Night Scoreboard
-            </h1>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="text-3xl md:text-4xl font-display font-bold bg-gradient-to-br from-primary to-secondary bg-clip-text text-transparent focus:text-primary bg-transparent border-none focus:outline-none text-center min-w-[200px] w-auto"
+              data-testid="input-scoreboard-title"
+            />
           </div>
         </header>
 

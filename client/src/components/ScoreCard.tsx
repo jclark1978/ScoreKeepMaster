@@ -10,9 +10,10 @@ interface ScoreCardProps {
   onIncrement: (id: string) => void;
   onDecrement: (id: string) => void;
   onRemove: (id: string) => void;
+  onNameChange: (id: string, newName: string) => void;
 }
 
-export function ScoreCard({ id, name, score, onIncrement, onDecrement, onRemove }: ScoreCardProps) {
+export function ScoreCard({ id, name, score, onIncrement, onDecrement, onRemove, onNameChange }: ScoreCardProps) {
   return (
     <motion.div
       layout
@@ -40,9 +41,13 @@ export function ScoreCard({ id, name, score, onIncrement, onDecrement, onRemove 
           </span>
         </div>
 
-        <h3 className="text-xl font-display font-bold text-foreground text-center truncate w-full" data-testid={`text-name-${id}`}>
-          {name}
-        </h3>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => onNameChange(id, e.target.value)}
+          className="text-xl font-display font-bold text-foreground text-center w-full bg-transparent border-b-2 border-transparent hover:border-muted focus:border-primary focus:outline-none transition-colors truncate px-2"
+          data-testid={`input-name-${id}`}
+        />
 
         <div className="flex items-center gap-6 my-2">
           <motion.div whileTap={{ scale: 0.9 }}>

@@ -38,6 +38,12 @@ export default function Scoreboard() {
     );
   };
 
+  const updateName = (id: string, newName: string) => {
+    setPlayers(
+      players.map((p) => (p.id === id ? { ...p, name: newName } : p))
+    );
+  };
+
   // Find the leader(s)
   const maxScore = Math.max(...players.map((p) => p.score));
   const leaders = players.filter((p) => p.score === maxScore && p.score > 0).map(p => p.id);
@@ -99,6 +105,7 @@ export default function Scoreboard() {
                       onIncrement={() => updateScore(player.id, 1)}
                       onDecrement={() => updateScore(player.id, -1)}
                       onRemove={removePlayer}
+                      onNameChange={updateName}
                     />
                   </div>
                 ))}

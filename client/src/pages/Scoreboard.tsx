@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion, Reorder } from "framer-motion";
 import { ScoreCard } from "@/components/ScoreCard";
 import { AddPlayer } from "@/components/AddPlayer";
 import bgImage from "@assets/generated_images/soft_playful_abstract_geometric_background.png";
-import { Trophy } from "lucide-react";
+import { Trophy, Image as ImageIcon, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Player {
   id: string;
@@ -13,10 +14,38 @@ interface Player {
 
 export default function Scoreboard() {
   const [title, setTitle] = useState("Game Night Scoreboard");
+  const [customBg, setCustomBg] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [players, setPlayers] = useState<Player[]>([
     { id: "1", name: "Player 1", score: 0 },
     { id: "2", name: "Player 2", score: 0 },
   ]);
+
+  // Load background from localStorage on mount
+  useEffect(() => {
+    const savedBg = localStorage.getItem("scoreboard-bg");
+    if (savedBg) {
+      setCustomBg(savedBg);
+    }
+  }, []);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result as string;
+        setCustomBg(result);
+        localStorage.setItem("scoreboard-bg", result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const resetBackground = () => {
+    setCustomBg(null);
+    localStorage.removeItem("scoreboard-bg");
+  };
 
   const addPlayer = (name: string) => {
     const newPlayer: Player = {
@@ -51,14 +80,47 @@ export default function Scoreboard() {
 
   return (
     <div 
-      className="min-h-screen w-full bg-cover bg-center bg-fixed flex flex-col"
+      className="min-h-screen w-full bg-cover bg-center bg-fixed flex flex-col transition-all duration-500 ease-in-out"
       style={{ 
-        backgroundImage: `url(${bgImage})`,
+        backgroundImage: `url(${customBg || bgImage})`,
         backgroundColor: "var(--background)" 
       }}
     >
       {/* Overlay for better text readability if needed, but let's try keeping it fresh */}
       <div className="absolute inset-0 bg-background/30 backdrop-blur-[2px] z-0 pointer-events-none" />
+
+      <div className="absolute top-4 right-4 z-20 flex gap-2">
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          className="hidden"
+          accept="image/*"
+          data-testid="input-bg-file"
+        />
+        {customBg && (
+          <Button
+            variant="secondary"
+            size="icon"
+            onClick={resetBackground}
+            className="rounded-full shadow-sm bg-white/80 hover:bg-white text-muted-foreground"
+            title="Reset Background"
+            data-testid="button-reset-bg"
+          >
+            <RotateCcw className="h-4 w-4" />
+          </Button>
+        )}
+        <Button
+          variant="secondary"
+          size="icon"
+          onClick={() => fileInputRef.current?.click()}
+          className="rounded-full shadow-sm bg-white/80 hover:bg-white text-muted-foreground"
+          title="Change Background"
+          data-testid="button-change-bg"
+        >
+          <ImageIcon className="h-4 w-4" />
+        </Button>
+      </div>
 
       <div className="relative z-10 container mx-auto px-4 py-8 flex-1 flex flex-col">
         <header className="text-center mb-12">
